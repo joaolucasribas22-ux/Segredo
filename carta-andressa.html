@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Andressa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Cormorant+SC:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #ecdfc0;
+    --paper-dark: #d9c69c;
+    --ink: #4a3626;
+    --ink-soft: #6b5440;
+    --gold: #b6924f;
+    --gold-light: #e8d9ab;
+    --white: #fffdf8;
+    --bg-deep: #2b1f22;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0;
+    padding:0;
+    height:100%;
+    width:100%;
+    overflow:hidden;
+    background: radial-gradient(ellipse at center, #3a2a2d 0%, var(--bg-deep) 70%, #1a1214 100%);
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* ---------- SCENE (closed letter) ---------- */
+  #scene{
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1800px;
+    transition: opacity 1.1s ease, visibility 1.1s ease;
+    z-index: 5;
+  }
+
+  #scene.hide{
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .ambient-glow{
+    position:absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(232,217,171,0.15) 0%, rgba(232,217,171,0) 70%);
+    border-radius: 50%;
+    animation: pulse 6s ease-in-out infinite;
+  }
+
+  @keyframes pulse{
+    0%,100%{ transform: scale(1); opacity: .7; }
+    50%{ transform: scale(1.15); opacity: 1; }
+  }
+
+  .envelope-wrap{
+    position: relative;
+    width: min(340px, 78vw);
+    aspect-ratio: 3 / 2;
+    cursor: pointer;
+    transform-style: preserve-3d;
+  }
+
+  .envelope-wrap:hover .flap{
+    filter: brightness(1.04);
+  }
+
+  .env-face{
+    position:absolute;
+    inset:0;
+    background: linear-gradient(155deg, #f4ecd8 0%, var(--paper) 55%, var(--paper-dark) 100%);
+    border-radius: 4px;
+    box-shadow:
+      0 25px 60px rgba(0,0,0,0.55),
+      0 4px 12px rgba(0,0,0,0.35);
+  }
+
+  .env-face::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+      linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.35) 0%, transparent 2%),
+      linear-gradient(to bottom right, transparent 49%, rgba(0,0,0,0.08) 50%, transparent 51%);
+    border-radius: 4px;
+  }
+
+  .env-face::after{
+    content:'';
+    position:absolute;
+    left:0; right:0; bottom:0; top: 38%;
+    background: linear-gradient(to bottom right, transparent 49.6%, rgba(0,0,0,0.06) 50%, transparent 50.4%),
+                linear-gradient(to bottom left, transparent 49.6%, rgba(0,0,0,0.06) 50%, transparent 50.4%);
+  }
+
+  .flap{
+    position:absolute;
+    top:0; left:0; right:0;
+    height: 58%;
+    background: linear-gradient(160deg, #f7f0dd, var(--paper) 70%);
+    clip-path: polygon(0 0, 100% 0, 50% 92%);
+    transform-origin: top center;
+    border-radius: 4px 4px 0 0;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.2) inset;
+    transition: transform 1.1s cubic-bezier(.6,.05,.15,1);
+    z-index: 3;
+  }
+
+  .envelope-wrap.open .flap{
+    transform: rotateX(178deg);
+    box-shadow: none;
+  }
+
+  .ribbon{
+    position:absolute;
+    top:50%; left:50%;
+    transform: translate(-50%,-50%);
+    z-index: 6;
+    width: 92px;
+    height: 92px;
+    transition: transform .6s ease, opacity .5s ease;
+  }
+
+  .envelope-wrap.open .ribbon{
+    opacity: 0;
+    transform: translate(-50%,-50%) scale(0.4) rotate(25deg);
+  }
+
+  .ribbon svg{ width: 100%; height: 100%; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35)); }
+
+  .hint{
+    position: absolute;
+    bottom: -3.2em;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    letter-spacing: .06em;
+    white-space: nowrap;
+    opacity: .85;
+    animation: floatHint 2.6s ease-in-out infinite;
+  }
+
+  @keyframes floatHint{
+    0%,100%{ transform: translateX(-50%) translateY(0); opacity:.6;}
+    50%{ transform: translateX(-50%) translateY(-6px); opacity: 1;}
+  }
+
+  /* ---------- LETTER (opened) ---------- */
+  #letter-stage{
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease .3s;
+    overflow: hidden;
+  }
+
+  #letter-stage.show{
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .paper-bg{
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(ellipse at 20% 15%, rgba(255,255,255,0.5), transparent 40%),
+      radial-gradient(ellipse at 85% 80%, rgba(0,0,0,0.08), transparent 45%),
+      linear-gradient(160deg, #f4ecd7 0%, var(--paper) 45%, #e2ceA4 100%);
+  }
+
+  .paper-bg::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    opacity: .5;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(120,90,50,0.025) 0px, rgba(120,90,50,0.025) 1px, transparent 1px, transparent 3px);
+  }
+
+  .vignette{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    box-shadow: inset 0 0 160px rgba(60,35,20,0.35), inset 0 0 60px rgba(60,35,20,0.25);
+  }
+
+  .decor-layer{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+  }
+
+  .decor{
+    position:absolute;
+    opacity: .55;
+    filter: drop-shadow(0 2px 4px rgba(120,90,40,0.25));
+    animation: drift 9s ease-in-out infinite;
+  }
+
+  @keyframes drift{
+    0%,100%{ transform: translateY(0) rotate(var(--r,0deg)); }
+    50%{ transform: translateY(-14px) rotate(calc(var(--r,0deg) + 4deg)); }
+  }
+
+  .scroll-area{
+    position:relative;
+    height: 100%;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .letter-sheet{
+    position: relative;
+    max-width: 640px;
+    margin: 6vh auto 10vh;
+    padding: 4.5rem 3.2rem 3.5rem;
+    background: transparent;
+    z-index: 2;
+  }
+
+  .close-x{
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    z-index: 10;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(74,54,38,0.35);
+    background: rgba(255,253,248,0.55);
+    color: var(--ink);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    backdrop-filter: blur(3px);
+    transition: transform .3s ease, background .3s ease;
+  }
+  .close-x:hover{ transform: rotate(90deg); background: rgba(255,253,248,0.85); }
+
+  .heading-mark{
+    text-align:center;
+    margin-bottom: 1.6rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards;
+    animation-delay: .2s;
+  }
+
+  .heading-mark svg{ width: 46px; height: 46px; opacity: .8; }
+
+  .to-name{
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.6rem, 7vw, 3.6rem);
+    text-align: center;
+    color: var(--ink);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.6), 0 3px 8px rgba(120,80,30,0.25);
+    margin: 0 0 1.6rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards;
+    animation-delay: .4s;
+  }
+
+  .letter-body p{
+    font-size: clamp(1.05rem, 2.4vw, 1.22rem);
+    line-height: 1.85;
+    color: var(--ink-soft);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+    margin: 0 0 1.3rem;
+    letter-spacing: .01em;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: fadeUp 1s ease forwards;
+  }
+
+  .letter-body p::first-letter{
+    font-family: 'Cormorant SC', serif;
+    font-size: 1.5em;
+    color: var(--gold);
+  }
+
+  .signature-block{
+    margin-top: 2.4rem;
+    text-align: right;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: fadeUp 1.2s ease forwards;
+  }
+
+  .signature-block .carinho{
+    display:block;
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-bottom: .3rem;
+  }
+
+  .signature-block .nome{
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.2rem, 6vw, 3rem);
+    color: var(--ink);
+    text-shadow: 0 2px 6px rgba(120,80,30,0.3);
+  }
+
+  @keyframes fadeUp{
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .rose{ transform-origin: center; }
+
+  /* scrollbar styling, subtle */
+  .scroll-area::-webkit-scrollbar{ width: 8px; }
+  .scroll-area::-webkit-scrollbar-thumb{ background: rgba(74,54,38,0.25); border-radius: 4px; }
+  .scroll-area::-webkit-scrollbar-track{ background: transparent; }
+
+  .final-mark{
+    text-align:center;
+    margin-top: 3rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards;
+  }
+  .final-mark svg{ width: 34px; opacity:.7; }
+</style>
+</head>
+<body>
+
+<div id="scene">
+  <div class="ambient-glow"></div>
+  <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Abrir carta">
+    <div class="env-face"></div>
+    <div class="flap"></div>
+    <div class="ribbon">
+      <!-- white bow SVG -->
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 50 C50 50 20 20 10 30 C0 40 15 58 50 50 Z" fill="#fffdf8" stroke="#e6ddc8" stroke-width="1.5"/>
+        <path d="M50 50 C50 50 80 20 90 30 C100 40 85 58 50 50 Z" fill="#fffdf8" stroke="#e6ddc8" stroke-width="1.5"/>
+        <path d="M50 50 C50 50 30 70 25 85 C20 98 40 98 50 78 Z" fill="#fdf9ef" stroke="#e6ddc8" stroke-width="1.5"/>
+        <path d="M50 50 C50 50 70 70 75 85 C80 98 60 98 50 78 Z" fill="#fdf9ef" stroke="#e6ddc8" stroke-width="1.5"/>
+        <circle cx="50" cy="50" r="9" fill="#fffdf8" stroke="#d8cba9" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="hint">toque para abrir</div>
+  </div>
+</div>
+
+<div id="letter-stage">
+  <div class="paper-bg"></div>
+  <div class="decor-layer" id="decorLayer"></div>
+  <div class="vignette"></div>
+
+  <button class="close-x" id="closeBtn" aria-label="Fechar carta">✕</button>
+
+  <div class="scroll-area">
+    <div class="letter-sheet">
+
+      <div class="heading-mark">
+        <svg viewBox="0 0 100 100" fill="none">
+          <path d="M50 30 C40 10 10 15 10 40 C10 60 50 85 50 85 C50 85 90 60 90 40 C90 15 60 10 50 30 Z" fill="#fffdf8" stroke="#c9a66b" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <h1 class="to-name">Andressa,</h1>
+
+      <div class="letter-body" id="letterBody">
+        <!-- paragraphs injected by JS with staggered delay -->
+      </div>
+
+      <div class="signature-block">
+        <span class="carinho">Com carinho,</span>
+        <span class="nome">Viktor</span>
+      </div>
+
+      <div class="final-mark">
+        <svg viewBox="0 0 100 40" fill="none">
+          <path d="M5 20 Q 25 5, 50 20 T 95 20" stroke="#c9a66b" stroke-width="2" fill="none"/>
+          <circle cx="50" cy="20" r="3" fill="#c9a66b"/>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const paragraphs = [
+    "Eu queria ser direto com você porque já não faz sentido esconder tudo isso. Eu te amo. Talvez você ache estranho, talvez seja inesperado ler essas palavras, mas eu não aguento mais guardar esse sentimento só para mim.",
+    "Desde o dia em que eu te conheci, eu senti que você era diferente. Não sei explicar exatamente o que aconteceu, só sei que foi algo que mexeu comigo de um jeito que nunca tinha acontecido antes.",
+    "Você entrou na minha vida sem fazer esforço nenhum e, de repente, os meus dias pareciam mais leves. É como se você tivesse colocado mais cor em um mundo que antes era tão comum para mim.",
+    "Eu gosto de você pelo que você é, pelo seu jeito, pelo seu sorriso, pela forma como você fala, pela pessoa incrível que você demonstra ser. Quanto mais eu te conheço, mais eu percebo que não é uma paixão passageira, é um sentimento que foi crescendo em silêncio até chegar ao ponto em que eu simplesmente não consigo mais esconder.",
+    "Eu sei que não sou perfeito. Sei que não sou o cara mais bonito, o mais inteligente ou o mais interessante do mundo. Tenho meus defeitos, minhas inseguranças e muitas vezes até penso que talvez eu não seja bom o suficiente para alguém como você. Mas, mesmo com todas essas dúvidas, existe uma certeza dentro de mim: o que eu sinto por você é verdadeiro.",
+    "Eu não quero te impressionar com palavras bonitas nem prometer um conto de fadas. Só quero que você saiba que, se um dia decidir me dar uma chance, eu vou fazer o possível para te ver sorrindo. Quero ser alguém que te respeite, que te apoie, que comemore as suas conquistas, que segure a sua mão quando você precisar e que faça você se sentir importante todos os dias.",
+    "Eu não estou escrevendo isso para te pressionar ou esperar uma resposta imediata. Eu só precisava abrir o meu coração, porque acho que algumas pessoas aparecem na nossa vida de um jeito tão especial que seria um erro deixar esse sentimento escondido para sempre.",
+    "Talvez você nunca tenha imaginado que eu sentisse tudo isso. Talvez você precise de tempo para pensar, e tudo bem. Eu vou respeitar qualquer decisão que você tomar. Mas eu gostaria muito que, antes de responder, você olhasse para mim não apenas como o Viktor que você conhece, mas como alguém que realmente enxerga o quanto você é especial e que gostaria de viver a oportunidade de construir algo bonito ao seu lado.",
+    "Se você decidir me dar essa chance, eu prometo que vou fazer o meu melhor para merecê-la. Não prometo perfeição, porque ninguém é perfeito, mas prometo sinceridade, respeito, carinho e um amor verdadeiro.",
+    "Independentemente da sua resposta, obrigado por existir e por, mesmo sem perceber, ter mudado a forma como eu vejo a vida. Você se tornou muito importante para mim, e eu só queria que soubesse disso."
+  ];
+
+  const body = document.getElementById('letterBody');
+  paragraphs.forEach((text, i) => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    p.style.animationDelay = (0.6 + i * 0.35) + 's';
+    body.appendChild(p);
+  });
+  // push signature/final-mark delay after paragraphs
+  const totalDelay = 0.6 + paragraphs.length * 0.35;
+  document.querySelector('.signature-block').style.animationDelay = (totalDelay + 0.3) + 's';
+  document.querySelector('.final-mark').style.animationDelay = (totalDelay + 0.9) + 's';
+
+  // Decorative white hearts & roses scattered in background
+  const heart = (x,y,size,delay,rot) => `
+    <svg class="decor" viewBox="0 0 32 29" style="left:${x}%; top:${y}%; width:${size}px; --r:${rot}deg; animation-delay:${delay}s;">
+      <path d="M16 29 C16 29 0 18 0 8 C0 2 5 0 9 0 C12.5 0 15 2 16 5 C17 2 19.5 0 23 0 C27 0 32 2 32 8 C32 18 16 29 16 29Z" fill="#fffdf8" opacity="0.9"/>
+    </svg>`;
+
+  const rose = (x,y,size,delay,rot) => `
+    <svg class="decor rose" viewBox="0 0 100 100" style="left:${x}%; top:${y}%; width:${size}px; --r:${rot}deg; animation-delay:${delay}s;">
+      <g fill="#fffdf8" stroke="#e3d7b8" stroke-width="1">
+        <circle cx="50" cy="50" r="10"/>
+        <path d="M50 50 C35 40 35 20 50 15 C65 20 65 40 50 50 Z"/>
+        <path d="M50 50 C65 40 80 45 82 60 C70 66 55 60 50 50 Z"/>
+        <path d="M50 50 C60 65 55 82 40 85 C30 72 38 58 50 50 Z"/>
+        <path d="M50 50 C35 60 20 55 18 40 C30 34 45 40 50 50 Z"/>
+      </g>
+    </svg>`;
+
+  const decorLayer = document.getElementById('decorLayer');
+  const items = [
+    heart(6, 8, 26, 0, -10),
+    heart(88, 14, 20, .6, 12),
+    heart(12, 78, 22, 1.1, 8),
+    heart(90, 70, 28, .3, -14),
+    heart(48, 4, 16, .9, 0),
+    rose(4, 40, 60, .2, -6),
+    rose(85, 42, 70, .8, 10),
+    rose(10, 92, 55, .4, 4),
+    rose(80, 90, 50, 1.2, -8),
+    heart(30, 92, 18, .7, 5),
+    heart(70, 6, 18, .5, -5)
+  ];
+  decorLayer.innerHTML = items.join('');
+
+  // interaction
+  const envelope = document.getElementById('envelope');
+  const scene = document.getElementById('scene');
+  const stage = document.getElementById('letter-stage');
+  const closeBtn = document.getElementById('closeBtn');
+
+  function openLetter(){
+    envelope.classList.add('open');
+    setTimeout(() => {
+      scene.classList.add('hide');
+      stage.classList.add('show');
+    }, 650);
+  }
+
+  function closeLetter(){
+    stage.classList.remove('show');
+    setTimeout(() => {
+      scene.classList.remove('hide');
+      envelope.classList.remove('open');
+      document.querySelector('.scroll-area').scrollTop = 0;
+    }, 500);
+  }
+
+  envelope.addEventListener('click', openLetter);
+  envelope.addEventListener('keypress', (e) => {
+    if(e.key === 'Enter' || e.key === ' ') openLetter();
+  });
+  closeBtn.addEventListener('click', closeLetter);
+})();
+</script>
+
+</body>
+</html>
